@@ -132,6 +132,6 @@ See [project credits and lineage](docs/PROJECT-CREDITS.md) and the [original rep
 
 ---
 
-*In the end… it matters how far the train has traveled.*
+*In the end… it matters how far the train has traveled(If you use Linux).*
 
 </div>
