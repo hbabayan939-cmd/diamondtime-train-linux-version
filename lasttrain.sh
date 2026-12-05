@@ -80,9 +80,27 @@ PY
   [[ -x "$venv/bin/python" ]] || python3 -m venv "$venv"
   local python="$venv/bin/python"
 
-  # Stop this installation's owned server before replacing its dependencies.
-  local data_dir="${LASTTRAIN_DATA_DIR:-$ROOT/data}"
-  if [[ -f "$data_dir/server.json" ]]; then "$python" back/launcher.py stop; fi
+  local xdg_data_home="${XDG_DATA_HOME:-$HOME/.local/share}"
+  if [[ -z "${LASTTRAIN_DATA_DIR:-}" && "$xdg_data_home" != /* ]]; then
+    fail 'XDG_DATA_HOME must be an absolute path.'
+  fi
+  local data_dir="${LASTTRAIN_DATA_DIR:-$xdg_data_home/LastTrain/data}"
+  stop_profile_server() {
+    local profile_dir="$1"
+    [[ -f "$profile_dir/server.json" ]] || return 0
+    if ! "$python" -c 'import psutil' >/dev/null 2>&1; then
+      printf 'Installing psutil so the existing Last Train process can be checked safely.\n'
+      "$python" -m pip install 'psutil>=7,<8'
+    fi
+    LASTTRAIN_DATA_DIR="$profile_dir" "$python" back/launcher.py stop
+  }
+
+  # Stop both the XDG profile and any old checkout profile before migrating or
+  # replacing dependencies. The old profile is considered only without an override.
+  stop_profile_server "$data_dir"
+  if [[ -z "${LASTTRAIN_DATA_DIR:-}" ]]; then
+    stop_profile_server "$ROOT/data"
+  fi
 
   "$python" -m pip install -r back/requirements.txt
   (

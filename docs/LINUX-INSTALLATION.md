@@ -90,7 +90,9 @@ Closing the browser does not stop the server. The server listens only on the loo
 
 ## Moving an existing profile
 
-To transfer data from another computer or from the original Last Train project, first create a full ZIP backup using that installation's backup feature. Copy the ZIP to the Linux computer, stop Last Train if it is running, and restore it:
+Source installs keep the default profile in `~/.local/share/LastTrain/data`, outside the project checkout. On the first install after this change, if the checkout has an older `data/lasttrain.sqlite3` and the new location has no profile, Last Train safely copies the database using SQLite's online backup API, copies imported audio and backup ZIPs, validates the new database, and retains the original profile as a recovery copy.
+
+If both the XDG location and the checkout contain a profile, installation stops and reports both locations. It does not overwrite or merge either profile. Back up both and choose which one to use with `LASTTRAIN_DATA_DIR`, or restore a backup into a separate profile. To transfer a profile from another computer or project, create a full ZIP backup using that installation's backup feature, copy it to Linux, then restore it:
 
 ```sh
 ./lasttrain.sh stop
@@ -125,7 +127,7 @@ Check the installation and built files:
 
 ## Where data is stored
 
-By default, user data is in the project’s `data/` directory:
+By default, user data is in `~/.local/share/LastTrain/data`:
 
 - `lasttrain.sqlite3` — profile, journeys, diary, settings and related records.
 - `user-files/` — imported audio managed by the application.
@@ -133,15 +135,15 @@ By default, user data is in the project’s `data/` directory:
 - `server.log` — local application server output.
 - `server.json` — state used by the start/stop helper.
 
-To place the profile outside the checkout, set `LASTTRAIN_DATA_DIR` to an absolute directory. Use the same value for install, start, stop, backup and restore commands:
+To place the profile somewhere else, set `LASTTRAIN_DATA_DIR` to an absolute directory. Use the same value for install, start, stop, backup and restore commands:
 
 ```sh
-export LASTTRAIN_DATA_DIR="$HOME/.local/share/lasttrain"
+export LASTTRAIN_DATA_DIR="$HOME/my-lasttrain-profile"
 ./lasttrain.sh install
 ./lasttrain.sh start
 ```
 
-Add the export to your shell profile if you want it set in every new terminal. If you omit it in a later session, Last Train will use the project’s `data/` folder instead.
+Add the export to your shell profile if you want it set in every new terminal. If you omit it in a later session, Last Train returns to its default XDG profile directory.
 
 ## Updating the source checkout
 
@@ -161,7 +163,7 @@ The installer preserves the database and creates a pre-migration backup when ini
 - **The installer says Python or Node is missing or too old:** install the required version, open a new terminal, and check `python3 --version` and `node --version` again.
 - **Python reports that `venv` is unavailable:** install your distribution’s Python venv package (on Debian or Ubuntu, `sudo apt install python3-venv`).
 - **The page does not open:** wait for the URL from the script, then open it manually in a browser on the same computer.
-- **The server does not start:** inspect `data/server.log` (or `$LASTTRAIN_DATA_DIR/server.log` if using a custom profile), then run `./lasttrain.sh doctor`.
+- **The server does not start:** inspect `~/.local/share/LastTrain/data/server.log` (or `$LASTTRAIN_DATA_DIR/server.log` if using a custom profile), then run `./lasttrain.sh doctor`.
 - **The default port is busy:** Last Train checks a range of nearby ports. Use the URL printed by the launcher.
 - **You closed the browser and the app is still running:** use `./lasttrain.sh stop`.
 - **A dependency install is interrupted:** rerun `./lasttrain.sh install` with internet access.
