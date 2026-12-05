@@ -96,11 +96,13 @@ The archive is written to `dist/LastTrain-Linux-x86_64.zip`. It includes the Pyt
 
 ## Your data
 
-By default, the SQLite database, backups and imported audio are stored in the project’s `data/` directory. Keep that directory safe and include it in your own backup routine. To store the profile elsewhere, set `LASTTRAIN_DATA_DIR` to the same absolute path whenever you use `lasttrain.sh`, for example:
+By default, the SQLite database, backups and imported audio are stored in `~/.local/share/LastTrain/data`, outside the project checkout. This keeps your profile when you move or remove the project folder. If an old profile exists in the checkout's `data/` directory, installation copies it to the new location only when that location has no profile, then keeps the original profile as a recovery copy. If both locations contain profiles, setup stops and explains how to choose one; it never overwrites or merges them.
+
+To store the profile elsewhere, set `LASTTRAIN_DATA_DIR` to the same absolute path whenever you use `lasttrain.sh`, for example:
 
 ```sh
-LASTTRAIN_DATA_DIR="$HOME/.local/share/lasttrain" ./lasttrain.sh install
-LASTTRAIN_DATA_DIR="$HOME/.local/share/lasttrain" ./lasttrain.sh start
+LASTTRAIN_DATA_DIR="$HOME/my-lasttrain-profile" ./lasttrain.sh install
+LASTTRAIN_DATA_DIR="$HOME/my-lasttrain-profile" ./lasttrain.sh start
 ```
 
 The application binds to `127.0.0.1`, so it is intended to be used from the same computer. Closing the browser tab does not stop the local server; run `./lasttrain.sh stop` when you are finished.
