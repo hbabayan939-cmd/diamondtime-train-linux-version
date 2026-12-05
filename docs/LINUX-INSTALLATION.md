@@ -6,26 +6,24 @@ This guide installs the Linux source edition of Last Train. It applies to this L
 
 - A supported Linux distribution with a graphical web browser.
 - Python 3.12, 3.13 or 3.14.
+- Python `venv` support (on Debian or Ubuntu, provided by `python3-venv`).
 - Node.js 22 or newer, with npm.
 - Git, to clone the repository.
 - Internet access during installation to download Python and npm packages.
 
-Check the runtimes before installing:
+Check the requirements before installing:
 
 ```sh
-python3 --version
-node --version
-npm --version
-git --version
+./lasttrain.sh check-deps
 ```
 
-`python3 --version` must report 3.12–3.14; `node --version` must report v22 or newer. If your distribution provides an older Node.js, follow the installation instructions at [nodejs.org](https://nodejs.org/en/download/) for your distribution or use a maintained Node.js version manager. Restart the terminal after installing tools so its `PATH` is refreshed.
+This checks Linux, Python 3.12–3.14 and its virtual environment support, Node.js 22 or newer, and npm. The installer runs the same check automatically. If a requirement is missing or too old, the output explains what to install. If your distribution provides an older Node.js, follow the instructions at [nodejs.org](https://nodejs.org/en/download/) for your distribution or use a maintained Node.js version manager. Restart the terminal after installing tools so its `PATH` is refreshed.
 
 On Debian or Ubuntu, Python and Git can be installed with:
 
 ```sh
 sudo apt update
-sudo apt install -y python3 python3-venv python3-pip git
+sudo apt install -y python3 python3-venv git
 ```
 
 Install Node.js 22+ using the official instructions for your Linux distribution. The distribution’s default package may be older than the version this project requires.
@@ -60,10 +58,11 @@ Make the helper executable and install the application:
 
 ```sh
 chmod +x lasttrain.sh
+./lasttrain.sh check-deps
 ./lasttrain.sh install
 ```
 
-The installer creates `back/.venv`, installs the Python requirements, installs the frontend packages under `front/node_modules`, builds the frontend, and initializes the local database. It does not require administrator privileges for project dependencies. It may ask for system packages if your Linux installation lacks Python’s `venv` support.
+The installer creates `back/.venv`, installs the Python requirements, installs the frontend packages under `front/node_modules`, builds the frontend, and initializes the local database. It does not require administrator privileges for project dependencies. If Python’s `venv` support is missing, the dependency check prints a package hint; on Debian or Ubuntu, install it with `sudo apt install python3-venv`.
 
 You can also run `./lasttrain.sh` with no argument; it performs the same install action. Re-running the install command builds the frontend again and preserves an existing profile.
 
@@ -159,6 +158,7 @@ The installer preserves the database and creates a pre-migration backup when ini
 
 - **The installer says Python or Node is missing or too old:** install the required version, open a new terminal, and check `python3 --version` and `node --version` again.
 - **Python reports that `venv` is unavailable:** install your distribution’s Python venv package (on Debian or Ubuntu, `sudo apt install python3-venv`).
+- **A dependency check fails:** run `./lasttrain.sh check-deps` to see which requirement is missing and the suggested next step.
 - **The page does not open:** wait for the URL from the script, then open it manually in a browser on the same computer.
 - **The server does not start:** inspect `~/.local/share/LastTrain/data/server.log` (or `$LASTTRAIN_DATA_DIR/server.log` if using a custom profile), then run `./lasttrain.sh doctor`.
 - **The default port is busy:** Last Train checks a range of nearby ports. Use the URL printed by the launcher.

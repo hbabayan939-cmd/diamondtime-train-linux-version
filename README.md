@@ -58,10 +58,11 @@ The app is designed for personal use on one computer. Its web interface is serve
 
 This fork is intended for Linux computers. It currently runs from the project source through the included `lasttrain.sh` script; it is not a prebuilt desktop package. Follow the full [Linux installation and usage guide](docs/LINUX-INSTALLATION.md).
 
-You need Python 3.12–3.14, Node.js 22 or newer, npm, and Git. After installing those prerequisites and cloning this repository, run these commands from the project directory:
+You need Python 3.12–3.14 with virtual environment support, Node.js 22 or newer, and npm. Git is needed to clone the repository. After installing those prerequisites and cloning this repository, you can check your setup and install the app from the project directory:
 
 ```sh
 chmod +x lasttrain.sh
+./lasttrain.sh check-deps
 ./lasttrain.sh install
 ./lasttrain.sh start
 ```
@@ -77,6 +78,7 @@ The same script provides additional commands:
 ```sh
 ./lasttrain.sh backup
 ./lasttrain.sh restore
+./lasttrain.sh check-deps
 ./lasttrain.sh doctor
 ./lasttrain.sh --help
 ```
