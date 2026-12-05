@@ -7,6 +7,7 @@ This file records the Linux fork's platform direction alongside history inherite
 - Set the fork's target platform to Linux.
 - Added `lasttrain.sh` as the single Linux command entry point for installation, start, stop, backup, restore and diagnostics.
 - Added an optional Linux x86_64 PyInstaller onedir build and ZIP packager.
+- Moved the default profile to XDG user data storage and added a guarded migration from checkout data.
 - Added Linux setup and usage documentation, and documented the original project lineage and contributor credits.
 - Added Linux process locking and launcher startup support while retaining the original application architecture.
 

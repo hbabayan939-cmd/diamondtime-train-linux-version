@@ -29,4 +29,4 @@ Open the local URL printed by the command if the browser does not launch. Stop t
 
 ## Data and limitations
 
-The profile is kept in `data/` in the checkout by default. Set `LASTTRAIN_DATA_DIR` to use a different location. Back up personal data before updates. This edition runs from source and requires the project files; it is not currently distributed as a standalone Linux binary or one-file installer.
+The profile is kept in `~/.local/share/LastTrain/data` by default, outside the checkout. Set `LASTTRAIN_DATA_DIR` to use a different location. Existing checkout data is copied safely on first install when the destination is empty; the old profile is retained. Back up personal data before updates. This edition runs from source and requires the project files; it is not currently distributed as a standalone Linux binary or one-file installer.

@@ -4,7 +4,12 @@ import sys
 from pathlib import Path
 BASE_DIR = (Path(sys._MEIPASS) / "back" if getattr(sys, "frozen", False)
             else Path(__file__).resolve().parent.parent)
-DATA_DIR = Path(os.environ.get("LASTTRAIN_DATA_DIR", BASE_DIR.parent / "data")).resolve()
+CUSTOM_DATA_DIR = os.environ.get("LASTTRAIN_DATA_DIR")
+XDG_DATA_HOME = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "share")).expanduser()
+if not CUSTOM_DATA_DIR and not XDG_DATA_HOME.is_absolute():
+    raise RuntimeError("XDG_DATA_HOME must be an absolute path.")
+DATA_DIR = (Path(CUSTOM_DATA_DIR).expanduser().resolve() if CUSTOM_DATA_DIR
+            else (XDG_DATA_HOME / "LastTrain" / "data").resolve())
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "lasttrain-local-no-login-no-signed-credentials")
 DEBUG = os.environ.get("DJANGO_DEBUG", "0") == "1"
