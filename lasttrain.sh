@@ -15,6 +15,8 @@ Usage:
   ./lasttrain.sh restore [--file backup.zip]
   ./lasttrain.sh check-deps
   ./lasttrain.sh doctor
+  ./lasttrain.sh desktop-install
+  ./lasttrain.sh desktop-remove
 
 With no command, install dependencies, build the app and initialize its profile.
 EOF
@@ -128,7 +130,8 @@ command_name="${1:-install}"
 if (($#)); then shift; fi
 case "$command_name" in
   install|setup) install_app ;;
-  check-deps) check_dependencies ;;
+  desktop-install) desktop_install ;;
+  desktop-remove) desktop_remove ;;
   start|stop|backup|restore|doctor)
     python="$ROOT/back/.venv/bin/python"
     [[ -x "$python" ]] || { echo 'Run ./lasttrain.sh install first.' >&2; exit 1; }

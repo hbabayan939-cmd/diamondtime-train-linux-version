@@ -60,11 +60,14 @@ Make the helper executable and install the application:
 chmod +x lasttrain.sh
 ./lasttrain.sh check-deps
 ./lasttrain.sh install
+./lasttrain.sh desktop-install
 ```
 
 The installer creates `back/.venv`, installs the Python requirements, installs the frontend packages under `front/node_modules`, builds the frontend, and initializes the local database. It does not require administrator privileges for project dependencies. If Python’s `venv` support is missing, the dependency check prints a package hint; on Debian or Ubuntu, install it with `sudo apt install python3-venv`.
 
 You can also run `./lasttrain.sh` with no argument; it performs the same install action. Re-running the install command builds the frontend again and preserves an existing profile.
+
+`desktop-install` adds a Last Train item to your desktop environment's applications menu and copies its icon into your user icon directory. It does not need administrator access. The shortcut points to the current project folder, so run `./lasttrain.sh desktop-install` again if you move the checkout. Remove the shortcut with `./lasttrain.sh desktop-remove`; this leaves your project and data in place.
 
 ## Start and stop the app
 
