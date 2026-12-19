@@ -13,6 +13,7 @@ Usage:
   ./lasttrain.sh stop
   ./lasttrain.sh backup
   ./lasttrain.sh restore [--file backup.zip]
+  ./lasttrain.sh check-deps
   ./lasttrain.sh doctor
   ./lasttrain.sh desktop-install
   ./lasttrain.sh desktop-remove
@@ -21,60 +22,72 @@ With no command, install dependencies, build the app and initialize its profile.
 EOF
 }
 
-desktop_exec_quote() {
-  python3 -c 'import sys; s=sys.argv[1]; special=chr(92)+chr(34)+chr(96)+chr(36); print(chr(34)+"".join(chr(92)+c if c in special else c for c in s)+chr(34))' "$1"
-}
+check_dependencies() {
+  local failed=0
+  if [[ "$(uname -s)" != Linux ]]; then
+    printf 'ERROR: This fork requires Linux.\n' >&2
+    return 1
+  fi
 
-desktop_install() {
-  local python="$ROOT/back/.venv/bin/python"
-  [[ -x "$python" ]] || { echo 'Run ./lasttrain.sh install before adding the application shortcut.' >&2; exit 1; }
+  if ! command -v python3 >/dev/null 2>&1; then
+    printf 'ERROR: Python 3 is missing. Install Python 3.12–3.14 using your distribution package manager.\n' >&2
+    failed=1
+  else
+    local python_version
+    python_version="$(python3 -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")' 2>/dev/null || true)"
+    if ! python3 -c 'import sys; raise SystemExit(0 if (3, 12) <= sys.version_info[:2] < (3, 15) else 1)' 2>/dev/null; then
+      printf 'ERROR: Python 3.12–3.14 is required; found %s.\n' "${python_version:-unknown}" >&2
+      failed=1
+    else
+      printf 'OK: Python %s\n' "$python_version"
+      local venv_probe
+      if ! venv_probe="$(mktemp -d 2>/dev/null)"; then
+        printf 'ERROR: Could not create a temporary directory to check Python venv support.\n' >&2
+        failed=1
+      elif python3 -m venv "$venv_probe/venv" >/dev/null 2>&1 && "$venv_probe/venv/bin/python" -m pip --version >/dev/null 2>&1; then
+        printf 'OK: Python virtual environment and pip\n'
+        rm -rf -- "$venv_probe"
+      else
+        printf 'ERROR: Python venv or pip support is missing. On Debian/Ubuntu, install it with: sudo apt install python3-venv\n' >&2
+        printf '       On other distributions, install the package that provides Python venv/ensurepip support.\n' >&2
+        rm -rf -- "$venv_probe"
+        failed=1
+      fi
+    fi
+  fi
 
-  local xdg_data="${XDG_DATA_HOME:-$HOME/.local/share}"
-  [[ "$xdg_data" == /* ]] || { echo 'XDG_DATA_HOME must be an absolute path.' >&2; exit 1; }
-  local applications="$xdg_data/applications"
-  local icons="$xdg_data/icons/hicolor/scalable/apps"
-  local desktop_file="$applications/lasttrain.desktop"
-  local icon_file="$icons/lasttrain.svg"
-  mkdir -p "$applications" "$icons"
-  install -m 0644 "$ROOT/assets/lasttrain.svg" "$icon_file"
+  if ! command -v node >/dev/null 2>&1; then
+    printf 'ERROR: Node.js 22 or newer is required. Install it from https://nodejs.org/en/download/\n' >&2
+    failed=1
+  else
+    local node_version
+    node_version="$(node --version 2>/dev/null || true)"
+    if ! node -e 'if (Number(process.versions.node.split(".")[0]) < 22) process.exit(1)' >/dev/null 2>&1; then
+      printf 'ERROR: Node.js 22 or newer is required; found %s.\n' "${node_version:-unknown}" >&2
+      printf '       Install a current version from https://nodejs.org/en/download/\n' >&2
+      failed=1
+    else
+      printf 'OK: Node.js %s\n' "$node_version"
+    fi
+  fi
 
-  local temp_file="$desktop_file.tmp.$$"
-  {
-    printf '[Desktop Entry]\n'
-    printf 'Version=1.0\n'
-    printf 'Type=Application\n'
-    printf 'Name=Last Train\n'
-    printf 'Comment=Focus, rest, and reflect along the railway\n'
-    printf 'Exec=%s start\n' "$(desktop_exec_quote "$ROOT/lasttrain.sh")"
-    printf 'Icon=%s\n' "$icon_file"
-    printf 'Terminal=false\n'
-    printf 'StartupNotify=true\n'
-    printf 'Categories=Office;Utility;\n'
-  } > "$temp_file"
-  chmod 0644 "$temp_file"
-  mv -f -- "$temp_file" "$desktop_file"
-  printf 'Application shortcut installed: %s\n' "$desktop_file"
-  printf 'You can now launch Last Train from your applications menu.\n'
-}
+  if ! command -v npm >/dev/null 2>&1; then
+    printf 'ERROR: npm is missing. Install npm (usually included with Node.js) using your distribution or Node.js installer.\n' >&2
+    failed=1
+  else
+    printf 'OK: npm %s\n' "$(npm --version 2>/dev/null || printf 'version unavailable')"
+  fi
 
-desktop_remove() {
-  local xdg_data="${XDG_DATA_HOME:-$HOME/.local/share}"
-  [[ "$xdg_data" == /* ]] || { echo 'XDG_DATA_HOME must be an absolute path.' >&2; exit 1; }
-  rm -f -- "$xdg_data/applications/lasttrain.desktop" \
-    "$xdg_data/icons/hicolor/scalable/apps/lasttrain.svg"
-  printf 'Last Train application shortcut removed. Your profile and project files were kept.\n'
+  if ((failed)); then
+    printf '\nInstall the missing requirements, then run ./lasttrain.sh check-deps again.\n' >&2
+    return 1
+  fi
+  printf 'All required install dependencies are available.\n'
 }
 
 install_app() {
   fail() { printf 'Installation failed: %s\n' "$*" >&2; exit 1; }
-  command -v python3 >/dev/null || fail 'Python 3.12–3.14 is required.'
-  python3 - <<'PY' || fail 'Python 3.12–3.14 is required.'
-import sys
-raise SystemExit(0 if (3, 12) <= sys.version_info[:2] < (3, 15) else 1)
-PY
-  command -v node >/dev/null || fail 'Node.js 22 or newer is required.'
-  node -e 'if (Number(process.versions.node.split(".")[0]) < 22) process.exit(1)' || fail 'Node.js 22 or newer is required.'
-  command -v npm >/dev/null || fail 'npm is required (normally included with Node.js).'
+  check_dependencies || fail 'Install the missing dependencies shown above, then retry.'
 
   local venv="$ROOT/back/.venv"
   [[ -x "$venv/bin/python" ]] || python3 -m venv "$venv"
